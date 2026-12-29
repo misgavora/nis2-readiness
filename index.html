@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="description" content="Free, local-first NIS2 scope and cybersecurity readiness self-assessment for EU organisations.">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+ <title>Misgavora NIS2 Readiness</title>
+ <link rel="icon" type="image/png" href="./assets/favicon.png">
+ <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+ <header class="top"><div class="brand"><img class="brandmark" src="./assets/misgavora-mark.png" alt="" width="54" height="54"><div><strong>Misgavora <span class="brand-sub">/ NIS2 Readiness</span></strong><small>Open-source cybersecurity assessment</small></div></div><div class="top-right"><span class="local-marker"><span></span> Local-first · no account</span><button id="example" class="quiet">Try example</button><button id="import" class="quiet">Import assessment</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
+ <main class="layout">
+  <aside class="sidebar">
+   <p class="eyebrow">ASSESSMENT WORKSPACE</p>
+   <nav aria-label="Assessment steps" id="steps">
+    <button class="step active" data-step="profile"><span class="step-no">1</span><span><b>Organisation</b><small>Applicability screening</small></span></button>
+    <button class="step" data-step="controls"><span class="step-no">2</span><span><b>Security controls</b><small>Readiness questionnaire</small></span></button>
+    <button class="step" data-step="results"><span class="step-no">3</span><span><b>Assessment report</b><small>Roadmap and evidence</small></span></button>
+   </nav>
+   <div class="side-progress"><div class="row"><span>Controls assessed</span><b id="progress-text">0 / 34</b></div><progress id="progress" value="0" max="34"></progress><small>Unknown answers stay visible as gaps.</small></div>
+   <div class="side-note"><b>Your data stays here.</b><p>Nothing is submitted or stored by the app. Export an assessment before closing or refreshing the tab.</p><button class="quiet" id="save">Save assessment</button><button class="quiet danger" id="reset">Reset</button></div>
+  </aside>
+  <section class="main-panel">
+   <section id="profile" class="screen"></section>
+   <section id="controls" class="screen" hidden></section>
+   <section id="results" class="screen" hidden></section>
+   <footer><span>Misgavora · v0.2.0 · EU + national review</span><span>Self-assessment, not legal advice or certification.</span></footer>
+  </section>
+ </main>
+ <div id="toast" role="status" aria-live="polite" hidden></div>
+ <script type="module" src="./src/app.js"></script>
+</body>
+</html>

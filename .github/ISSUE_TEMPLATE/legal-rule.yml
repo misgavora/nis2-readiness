@@ -1,0 +1,23 @@
+name: Legal rule correction or country pack
+description: Propose a sourced change to scope, obligations or guidance
+title: "[Legal] "
+body:
+  - type: input
+    id: jurisdiction
+    attributes:
+      label: Jurisdiction and effective date
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Official legal source and exact reference
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: Proposed rule, exceptions and test cases
+      description: Use fictional data only. No sensitive company information.
+    validations:
+      required: true

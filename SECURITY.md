@@ -1,0 +1,7 @@
+# Security and privacy
+
+This release is a static application with no server-side processing, external script dependencies, analytics, accounts or persistence. The host receives normal static asset requests; assessment fields are not sent. Source links leave the application only when directly clicked. The HTML content security policy limits scripts/styles to self and disables connections, object embedding and form submission. Dynamic values are inserted as text, not markup. CSV exports neutralise typical formula injection and JSON import is size-limited in the UI and allowlisted.
+
+Assessments stay in memory until exported; the browser, device and downloads remain the user's responsibility. Do not enter credentials, API keys, personal details, internal logs or secrets. Reference evidence by filename/identifier rather than uploading its contents. If hosting publicly, use HTTPS, no third-party scripts/trackers, and set server headers including CSP, Referrer-Policy: no-referrer, X-Content-Type-Options: nosniff and frame-ancestors 'none'. A meta CSP cannot set frame-ancestors.
+
+Report security issues via GitHub private vulnerability reporting when enabled by the maintainer. Do not publish exploitation details or customer data. If unavailable, request a private contact channel via a minimal nonsensitive issue. Avoid submitting assessment exports. No security audit has been performed. See roadmap for production-hardening tasks.

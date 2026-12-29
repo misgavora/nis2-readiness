@@ -1,0 +1,3 @@
+# Community conduct
+
+We welcome contributions regardless of background, language, organisation size or experience. Be respectful, constructive and evidence-led. Disagree with ideas without attacking people. Avoid harassment, discrimination, exposing private information, and sharing sensitive company assessment data. Discuss legal uncertainties openly and distinguish verifiable facts from opinions. Maintainers may remove inappropriate material or restrict participation to protect the community. Report concerning behaviour privately to a maintainer; use the private security reporting route for vulnerabilities.

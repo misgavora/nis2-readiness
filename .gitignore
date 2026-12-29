@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+*.assessment.json
+nis2-assessment.json
+nis2-action-plan.csv
+nis2-evidence-checklist.csv
+.DS_Store
+coverage/
