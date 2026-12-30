@@ -99,16 +99,27 @@ node scripts/browser-smoke.mjs
 
 See [release test report](docs/release-test-report.md). Browser tests are defined in CI; do not assume they passed before checking the results.
 
-## Publish on GitHub Pages
+## Hosting and deployment
 
-The source can live in `misgavora/nis2-readiness` as an independent public repository. GitHub organisation repositories are not nested within each other; locally, group repositories in a parent directory such as `~/Developer/Misgavora-Projects/`.
+Misgavora NIS2 Readiness is publicly hosted on GitHub Pages.
 
-1. Create a public repository named `nis2-readiness` in the Misgavora organisation.
-2. Push the source and enable GitHub Actions.
-3. Review the workflow results and enable Settings → Pages → Deploy from a branch → `main` / root.
-4. Share the resulting Pages URL after verifying the functionality.
+- Live application: https://misgavora.github.io/nis2-readiness/
+- Source repository: https://github.com/misgavora/nis2-readiness
+- Licence: Apache 2.0
 
-The app can run under a repository subpath. Free static hosting does not require a backend. Never publish real company exports, secrets or evidence. The organisation/repo URL above is the proposed destination; it is not a claim that the repo is already published.
+The application is built using HTML, CSS and JavaScript.
+All assessment processing and document generation take
+place locally in the user's browser.
+
+No backend server, database, account or API key is required.
+
+Organisations can also self-host the application within
+their own environment.
+
+GitHub Actions provides automated testing and deployment.
+
+Never publish sensitive assessment exports, organisational
+evidence or credentials to a public repository.
 
 ## Privacy and security
 
@@ -133,6 +144,42 @@ See [SECURITY.md](SECURITY.md) for vulnerability disclosure and production hosti
 - [Contributing](CONTRIBUTING.md) — how to improve the community project
 
 We welcome legal specialists, small businesses, auditors, security engineers, translators and accessibility reviewers. National legal rule changes should include primary sources, dates, independent review and reproducible tests. Help us make NIS2 preparation more accessible without sacrificing accuracy or privacy.
+
+## Contributing
+
+Misgavora NIS2 Readiness is an open-source, community-driven
+initiative. Contributions from cybersecurity professionals,
+developers, regulatory specialists, auditors and organisations
+across Europe are welcome.
+
+### How you can contribute
+
+- Improve national NIS2 regulatory mappings.
+- Suggest additional security controls and assessment questions.
+- Enhance automated policy and documentation templates.
+- Report bugs and usability issues.
+- Contribute translations and accessibility improvements.
+- Improve automated testing and application security.
+
+### Contribution process
+
+1. Fork this repository.
+2. Create a branch for your proposed changes.
+3. Implement and test your changes.
+4. Submit a pull request for maintainer review.
+
+Regulatory contributions must include official legislative
+references and, where applicable, supporting regression tests.
+
+All contributions are subject to maintainer review before
+being merged.
+
+Please review our [Contribution Guidelines](CONTRIBUTING.md),
+[Code of Conduct](CODE_OF_CONDUCT.md) and
+[Security Policy](SECURITY.md).
+
+Together, we can make cybersecurity compliance more
+accessible to organisations across Europe.
 
 ## Licence
 
