@@ -13,7 +13,7 @@
 Free to use directly in your browser.
 No installation, account, subscription or API key required.
 
-![Misgavora project monogram](assets/misgavora-mark.png)
+![Misgavora NIS2 Readiness](assets/nis2-readiness-banner.png)
 
 **Free, open-source NIS2 assessment and documentation for European organisations.**
 
