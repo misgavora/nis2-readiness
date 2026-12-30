@@ -128,6 +128,8 @@ export function sanitizeAnswers(raw={}) {
  }
  return out;
 }
+export const WORKSTREAMS={regulatory:"Regulatory review",implementation:"Implementation gap",validation:"Control validation",assurance:"Evidence collection",closed:"Maintain / validate evidence"};
+export const regulatoryControl=q=>q.layer==="national"||["report","admin","domainonly"].includes(q.baseDomain||q.domain)||q.id==="IR-SIGNIFICANCE";
 export function assess(profile,raw) {
  const p=sanitizeProfile(profile), answers=sanitizeAnswers(raw), s=scope(p), qs=applicableControls(p);
  const rows=qs.map(q=>{
@@ -135,11 +137,13 @@ export function assess(profile,raw) {
   const status=a.status, score=status==="implemented"?1:status==="partial"?0.5:0;
   const verified=status==="implemented"&&a.note.trim()!==""; // A reference is self-reported, not independent verification.
   const priority=status==="implemented"?(verified?"None":"Evidence"):status==="missing"&&q.priority===3?"P1":q.priority===3||status==="missing"?"P2":"P3";
-  const deadline=priority==="P1"?"0–30 days":priority==="P2"?"31–60 days":priority==="P3"?"61–90 days":priority==="Evidence"?"30 days":"Maintain";
+  const regulatory=regulatoryControl(q);
+  const workstream=priority==="None"?"closed":regulatory?"regulatory":status==="implemented"?"assurance":status==="partial"||status==="missing"?"implementation":"validation";
+  const deadline=priority==="None"?"Maintain":regulatory?"Confirm promptly; statutory timing prevails":priority==="P1"?"0–30 days":priority==="P2"?"31–60 days":priority==="P3"?"61–90 days":priority==="Evidence"?"30 days":"Maintain";
   const action=status==="implemented"?(verified?"Maintain and validate referenced evidence":"Locate and review supporting evidence"):
   status==="unknown"?"Verify current implementation; if missing: "+q.action:
   status==="na"?"Validate and document non-applicability and compensating measures; if applicable: "+q.action:q.action;
-  return {...q,status,note:a.note,score,priority,deadline,action,hasEvidenceReference:verified};
+  return {...q,status,note:a.note,score,priority,deadline,action,regulatory,workstream,hasEvidenceReference:verified};
  });
  const count=(status)=>rows.filter(r=>r.status===status).length;
  const total=rows.length, answered=rows.filter(r=>["implemented","partial","missing"].includes(r.status)).length;
@@ -155,7 +159,8 @@ export function assess(profile,raw) {
  });
  const rank={P1:0,P2:1,P3:2,Evidence:3,None:4};
  const actions=rows.filter(r=>r.priority!=="None").sort((a,b)=>rank[a.priority]-rank[b.priority]||a.id.localeCompare(b.id));
- return {version:RELEASE,ruleset:RULESET,profile:p,scope:s,rows,domains,layers,actions,
+ const workstreams=Object.keys(WORKSTREAMS).filter(k=>k!=="closed").map(id=>({id,label:WORKSTREAMS[id],count:actions.filter(r=>r.workstream===id).length}));
+ return {version:RELEASE,ruleset:RULESET,profile:p,scope:s,rows,domains,layers,actions,workstreams,
  metrics:{total,answered,coverage:percentage(answered),readiness:percentage(rows.reduce((n,r)=>n+r.score,0)),implemented:count("implemented"),partial:count("partial"),missing:count("missing"),unknown:count("unknown"),na:count("na"),evidenceReferences:rows.filter(r=>r.hasEvidenceReference).length}};
 }
 export function reportData(profile,answers) {
@@ -175,15 +180,22 @@ const cell=v=>{
  return '"'+s.replaceAll('"','""')+'"';
 };
 export function csv(rows) {return rows.map(r=>r.map(cell).join(",")).join("\r\n");}
-export function actionsCsv(a) {
- return csv([["Control","Reference","Status","Priority","Suggested target (not statutory)","Suggested owner (confirm)","Action","Evidence to collect","Evidence reference / note"],...a.actions.map(r=>[r.id,r.ref,STATUSES[r.status],r.priority,r.deadline,r.owner,r.action,r.evidence,r.note])]);
+export function actionsTable(a) {
+ return [["Control","Reference","Status","Workstream","Priority","Suggested target (not statutory)","Suggested owner (confirm)","Action","Evidence to collect","Evidence reference / note"],...a.actions.map(r=>[r.id,r.ref,STATUSES[r.status],WORKSTREAMS[r.workstream],r.priority,r.deadline,r.owner,r.action,r.evidence,r.note])];
 }
-export function evidenceCsv(a) {
- return csv([["Control","Reference","Status","Expected evidence","Suggested owner","Self-reported reference / note","Verification status"],...a.rows.map(r=>[r.id,r.ref,STATUSES[r.status],r.evidence,r.owner,r.note,r.hasEvidenceReference?"Reference supplied; unverified":"Review needed"])]);
+export function actionsCsv(a) {return csv(actionsTable(a));}
+export function regulatoryReviewTable(a) {
+ return [["Control","Reference","National cross-reference","Source","National source","Status","Action / validation","Owner (confirm)","Evidence","Statutory trigger or deadline (validate)","Self-reported reference"],...a.rows.filter(r=>r.regulatory).map(r=>[r.id,r.ref,r.nationalRef,r.source?.url,r.nationalSource?.url,STATUSES[r.status],r.action,r.owner,r.evidence,"Confirm applicable requirement, trigger date and legal deadline; do not rely on generic remediation targets.",r.note])];
 }
-export function mappingCsv(a) {
- return csv([["Control","Layer","EU or national reference","National cross-reference (conditional)","Source","National source","Status","Evidence expected","Self-reported evidence"],...a.rows.map(r=>[r.id,r.layer,r.ref,r.nationalRef,r.source?.url,r.nationalSource?.url,STATUSES[r.status],r.evidence,r.note])]);
+export function regulatoryReviewCsv(a) {return csv(regulatoryReviewTable(a));}
+export function evidenceTable(a) {
+ return [["Control","Reference","Status","Expected evidence","Suggested owner","Self-reported reference / note","Verification status"],...a.rows.map(r=>[r.id,r.ref,STATUSES[r.status],r.evidence,r.owner,r.note,r.hasEvidenceReference?"Reference supplied; unverified":"Review needed"])];
 }
+export function evidenceCsv(a) {return csv(evidenceTable(a));}
+export function mappingTable(a) {
+ return [["Control","Layer","EU or national reference","National cross-reference (conditional)","Source","National source","Status","Evidence expected","Self-reported evidence"],...a.rows.map(r=>[r.id,r.layer,r.ref,r.nationalRef,r.source?.url,r.nationalSource?.url,STATUSES[r.status],r.evidence,r.note])];
+}
+export function mappingCsv(a) {return csv(mappingTable(a));}
 export function obligations(s) {return [
  "Verify Member State scope, competent authority, registration and update duties before relying on this result.",
  "For essential and important entities, obtain management approval, oversight and training (Art. 20), and implement proportionate all-hazards measures (Art. 21).",
@@ -208,16 +220,16 @@ export function starterPack(a) {
  "- Size screen: "+s.size.size+"; adjusted and size status confirmed by respondent: "+(s.size.verified?"yes":"no"),
  "- Screening basis: "+s.reasons.join(" "),
  "- Legal entity ID / jurisdiction: [confirm]",
- "- Competent authority and registration: [confirm]",
- "- National implementing law and applicable sections: [confirm]",
+ "- Competent authority candidates: "+(s.national?.candidates.length?s.national.candidates.join("; "):s.national?.authority||"[confirm]")+" [confirm]; registration status: [validate]",
+ "- National implementing law: "+(s.national?.law||"[confirm]")+" [verify exact applicable sections]",
  "- Sector-specific provisions/exemptions: [confirm]",
  "- Legal review owner and final decision: [name / decision / date]",
  "", "National review notes (conditional, verify current law):", ...(s.national?.notes||["[select country]"]).map(n=>"- "+n),"", "Open validation actions:", ...s.reviews.map(r=>"- "+r),"",
  "## 2. Management accountability charter (draft)", "",
  "Purpose: Agree on proportionate cybersecurity measures for the entity's critical services, oversee their implementation and review significant risks. Management retains accountability under the applicable national framework.","",
  "- Accountable management body: [name / body]",
- "- Security programme owner: [role / name]",
- "- Critical services and owners: [list]",
+ "- Security programme owner: "+(clean(p.securityRole)||"[role / name]")+" [confirm assignment]",
+ "- Critical services: "+(clean(p.serviceContext)||"[list]")+"; service owners: [assign]",
  "- Risk acceptance authority and limits: [define]",
  "- Reporting and review cadence: [define]",
  "- Management cybersecurity training: [plan / date / evidence]",
@@ -230,7 +242,7 @@ export function starterPack(a) {
  "", "Use the exported action plan for the complete list.","",
  "## 4. Incident reporting runbook (draft)", "",
  "- Primary and backup incident coordinators: [confirm]",
- "- Competent authority / CSIRT and submission channel: [confirm]",
+ "- Competent authority / CSIRT candidate: "+(s.national?.candidates.length?s.national.candidates.join("; "):s.national?.authority||"[confirm]")+"; authorised submission channel: [confirm]",
  "- National and sector-specific significance thresholds: [confirm]",
  "- Incident awareness time, timezone, decision owner: [record immediately]",
  "- Assess operational disruption, financial loss and material/non-material harm to others; apply relevant significance criteria.",
@@ -243,6 +255,6 @@ export function starterPack(a) {
  "", "Do not submit until authorised and checked against the applicable reporting channel. Do not wait for a completed investigation when a statutory report is due.","",
  "## 5. Evidence register", "",
  "Use the evidence CSV to assign owners, verify artifacts and record review outcomes. An evidence reference is not independent assurance.","",
- "## Official sources", ...Object.values(SOURCES).map(r=>"- "+r.title+": "+r.url)
+ "## Official sources", ...Object.values(SOURCES).map(r=>"- "+r.title+": "+r.url),...(s.national?.sources||[]).map(r=>"- "+r.title+": "+r.url)
  ].join("\n");
 }

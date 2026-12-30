@@ -1,5 +1,5 @@
 // Original assessment prompts and guidance; legal references are identifiers, not reproduced legislation.
-export const RELEASE = "0.2.0";
+export const RELEASE = "0.3.0";
 export const RULESET = "EU-national-2026-12-30";
 export const SOURCES = {
   directive: {title:"Directive (EU) 2022/2555",url:"https://eur-lex.europa.eu/eli/dir/2022/2555/oj/eng"},

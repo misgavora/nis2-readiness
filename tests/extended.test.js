@@ -124,3 +124,55 @@ test("static runtime uses text DOM APIs and restrictive CSP, no remote scripts",
  assert.ok(html.includes("connect-src 'none'"));assert.ok(html.includes("script-src 'self'"));
  assert.ok(!/<script[^>]*src=["']https?:/i.test(html));assert.ok(!/\.innerHTML\s*=|\.outerHTML\s*=|\beval\(/.test(app));assert.ok(app.includes("createTextNode"));
 });
+
+test("Finnish risk mappings cite the correct subsection of Section 9",()=>{
+ const a=assess(p({depth:"detailed"}),{});
+ for(const id of ["RISK-01","RISK-02","RISK-03","DET-02","DET-03"]){
+  const row=a.rows.find(r=>r.id===id);
+  assert.ok(row.nationalRef.includes("§9(2)"),id);
+  assert.ok(!row.nationalRef.includes("9(1)"),id);
+ }
+});
+test("open actions split into disjoint implementation, verification, evidence and regulatory streams",()=>{
+ const a=assess(p(),{"GOV-01":{status:"implemented"},"GOV-02":{status:"partial"}});
+ assert.equal(a.rows.find(r=>r.id==="GOV-01").workstream,"assurance");
+ assert.equal(a.rows.find(r=>r.id==="GOV-02").workstream,"implementation");
+ assert.equal(a.rows.find(r=>r.id==="RISK-01").workstream,"validation");
+ assert.equal(a.rows.find(r=>r.id==="NAT-FI-REG").workstream,"regulatory");
+ assert.equal(a.actions.length,a.workstreams.reduce((sum,w)=>sum+w.count,0));
+});
+test("regulatory work items never receive ordinary 30–90 day remediation targets",async()=>{
+ const {regulatoryReviewCsv}=await import("../src/engine.js");
+ const a=assess(p({depth:"detailed"}),{});
+ const legal=a.rows.filter(r=>r.regulatory);
+ assert.ok(legal.length>6);
+ for(const r of legal)assert.ok(r.deadline.includes("statutory timing prevails"),r.id);
+ const result=regulatoryReviewCsv(a);
+ assert.ok(result.includes("NAT-FI-REG")&&result.includes("REP-02")&&result.includes("Statutory trigger"));
+ assert.ok(!result.includes('"GOV-01"'));
+});
+test("risk candidates exclude evidence-only and regulatory tasks; IDs remain stable",()=>{
+ const a=assess(p(),{"GOV-01":{status:"implemented"},"RISK-01":{status:"partial"}});
+ const out=riskRegisterCsv(a), b=riskRegisterCsv(assess(p(),{"GOV-01":{status:"implemented"},"RISK-01":{status:"missing"}}));
+ assert.ok(!out.includes('"GOV-01"'));assert.ok(!out.includes('"NAT-FI-REG"'));
+ assert.ok(out.includes('"CAND-RISK-01"')&&b.includes('"CAND-RISK-01"'));
+ assert.ok(out.includes("Existing safeguards (confirm)")&&out.includes("[assess]"));
+});
+test("draft charter reuses known profile and national authority information",()=>{
+ const a=assess(p({name:"Example Oy",securityRole:"CISO",serviceContext:"Factory and ERP"}),{});
+ const doc=documentationPack(a);
+ assert.ok(doc.includes("Security programme owner: CISO [confirm assignment]"));
+ assert.ok(doc.includes("Critical services: Factory and ERP"));
+ assert.ok(doc.includes("Competent authority candidates: Tukes [confirm]"));
+ assert.ok(doc.includes("National implementing law: Cybersecurity Act 124/2025"));
+ assert.ok(doc.includes("Finlex — Cybersecurity Act 124/2025"));
+});
+test("policy suite and management brief include explicit national control decisions",()=>{
+ const a=assess(p(),{});
+ const d=policyPack(a), m=managementBrief(a);
+ for(const r of a.rows.filter(r=>r.layer==="national")){
+  assert.ok(d.includes(r.id),r.id);
+  assert.ok(m.includes(r.id),r.id);
+ }
+ assert.ok(m.includes("statutory trigger and deadline: [confirm]"));
+});

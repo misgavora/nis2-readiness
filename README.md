@@ -6,7 +6,7 @@
 
 Reduce the administrative burden of cybersecurity compliance. Enter your organisation's details, select its activities, and answer practical security questions. Misgavora generates a preliminary scope decision, country-specific review checklist, prioritised remediation roadmap, evidence register, regulatory crosswalk and draft policies — locally, without uploading sensitive information.
 
-**Version 0.2.0** · Apache-2.0 · No account · No paid API · No runtime dependencies
+**Version 0.3.0** · Apache-2.0 · No account · No paid API · No runtime dependencies
 
 > **Important:** this is a community self-assessment and documentation tool, not legal advice, a regulator-approved determination, an independent audit or compliance certification. National law and sector-specific rules take precedence. Controls are self-reported; draft policies require tailoring and approval. Never interpret the readiness indicator as a compliance percentage.
 
@@ -26,7 +26,7 @@ Start with only the details you know. Use **Not sure** if information is missing
 
 ## Assessment coverage
 
-| Layer | Included in v0.2.0 |
+| Layer | Included in v0.3.0 |
 | --- | --- |
 | EU applicability | 18 primary Annex I/II sectors; 45 activity choices including separate domain-registration and other/unsure options; SME size screening, designation, exemptions and sector law flags |
 | Guided core | 34 practical prompts mapped to Articles 20, 21, 23 and registration/jurisdiction obligations |
@@ -44,15 +44,21 @@ France, Ireland and Spain use preparatory verification profiles; current enactme
 
 | Output | Format | Purpose |
 | --- | --- | --- |
-| Assessment report | Browser / print PDF | Scope, indicators, country guidance, gap analysis |
+| Assessment report | Word (.docx) / browser / print PDF | Scope, indicators, country guidance, gap analysis |
 | Corrective action plan | CSV | Suggested owners, priorities, targets, actions and evidence |
 | Evidence checklist | CSV | Evidence expectations and self-reported references |
 | Regulatory crosswalk | CSV | Control ID, layer, legal reference, conditional national cross-reference, source and status |
-| Candidate risk register | CSV | Potential risks to assess; likelihood, impact and residual risk intentionally unfinished |
-| Policy suite | Markdown | 11 tailored policy drafts covering governance, risk, incidents, continuity, suppliers, secure development, personnel, access, crypto, assets/physical and assurance |
-| Management brief | Markdown | Decisions, review priorities, proposed ownership and sign-off |
-| Documentation bundle | Markdown | Applicability decision record, management charter, risk structure, incident runbook, policy suite and management brief |
+| Regulatory review | CSV | Separate legal obligation checks, sources, evidence and statutory deadline validation |
+| Candidate risk register | CSV | Potential risks to assess; evidence-only and regulatory review tasks excluded; likelihood, impact and residual risk intentionally unfinished |
+| Policy suite | Word / Markdown | 11 tailored policy drafts covering governance, risk, incidents, continuity, suppliers, secure development, personnel, access, crypto, assets/physical and assurance |
+| Management brief | Word / Markdown | Decisions, review priorities, proposed ownership and sign-off |
+| Working documentation | Word / Markdown | Applicability decision record, management charter, risk structure, incident runbook, policy suite and management brief |
+| Assessment workbook | Excel (.xlsx) | Six editable sheets: overview, control crosswalk, action plan, regulatory review, evidence, candidate risks |
+| Individual policies | Word / ZIP | Choose one of 11 editable policy drafts or download all |
+| Complete documentation package | ZIP | 15 Word documents, Excel workbook, importable JSON and readme |
 | Assessment project | JSON | Save/reopen; schema v1 imports supported and results recalculated |
+
+Select **Download complete package (ZIP)** on the report screen to generate the entire working pack in one click. Word and Excel files are native editable Office formats, generated directly in the browser without additional libraries or network calls. The workbook includes editable tracking fields, filters and frozen headers; it is an exported snapshot, not a live calculation engine. Re-export after changing the assessment in the app. The ZIP contains sensitive assessment data, including the JSON project. See [Office exports](docs/office-exports.md).
 
 The templates use the organisation, country, service context, security owner, activated controls and user-provided status. They do **not** claim that proposed controls already operate. Review and approve the content; actual evidence, risk measurement and regulator submissions remain human responsibilities.
 
@@ -75,7 +81,7 @@ Open **http://127.0.0.1:8080**. If you downloaded a release ZIP, extract it and 
 npm run check
 ```
 
-The test suite includes SME boundaries, mixed activities, all 27 national packs, conditional regulation controls, malformed imports, data isolation, CSV formula neutralisation, safe markup and draft generation. The regression matrix covers 3,645 country/activity/size combinations.
+The test suite includes SME boundaries, mixed activities, all 27 national packs, conditional regulation controls, malformed imports, data isolation, CSV formula neutralisation, safe markup, native Office export structures, archive integrity and draft generation. The regression matrix covers 3,645 country/activity/size combinations.
 
 Optional end-to-end browser checks:
 
@@ -114,6 +120,7 @@ See [SECURITY.md](SECURITY.md) for vulnerability disclosure and production hosti
 - [Methodology](docs/methodology.md) — scope decisions and scoring
 - [Country coverage](docs/country-coverage.md) — all 27 countries and official source links
 - [Control mapping](docs/control-mapping.md) — reference model and interpretation limits
+- [Office exports](docs/office-exports.md) — editable documents, workbook and complete package
 - [Legal sources](docs/sources.md) — primary legislation and ruleset provenance
 - [Roadmap](docs/roadmap.md) — future automation and national legal validation
 - [Release test report](docs/release-test-report.md) — checks performed and remaining

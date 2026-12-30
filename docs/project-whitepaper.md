@@ -28,7 +28,7 @@ flowchart TD
  F --> J[Local JSON project]
 ```
 
-`catalog.js` contains EU categories and baseline prompts. `countries.js` contains dated national review profiles and conditional checks. `mapping.js` contains additional EU/detail and implementing regulation topics and selected national cross-references. `engine.js` sanitises and evaluates the profile, selects controls, scores and exports deterministic results. `documents.js` generates original, user-tailored working documents. `app.js` renders them via DOM text APIs. No production data processing service is required.
+`catalog.js` contains EU categories and baseline prompts. `countries.js` contains dated national review profiles and conditional checks. `mapping.js` contains additional EU/detail and implementing regulation topics and selected national cross-references. `engine.js` sanitises and evaluates the profile, selects controls, scores and exports deterministic results. `documents.js` generates original, user-tailored working documents. `app.js` renders them via DOM text APIs. The `office-word.js`, `office-excel.js`, `office-zip.js` and `office.js` modules generate native editable documents, workbooks and a complete archive directly in the browser. No production data processing service is required.
 
 ## 4. Decision and trust boundaries
 An EU-level result is a preliminary screen, not a national-law holding. National profiles provide selected official guidance and verification work, not comprehensive legal automation. A readiness indicator is an equally weighted model of answer status; it does not measure residual risk, control design adequacy, assurance or regulatory compliance. Sources are snapshots and may change. The proposed mitigation windows and owner roles are planning suggestions; statutory deadlines take priority.
@@ -36,10 +36,10 @@ An EU-level result is a preliminary screen, not a national-law holding. National
 Information is never automatically verified against a company registry, security product, supplier, regulator or corporate system. No real-world scanning, credential collection, incident submission or certification is performed. Evidence should be assessed by authorised people, and documentation should be approved before use.
 
 ## 5. Outputs and operational use
-The recommended process is to validate the organisation scope, confirm national applicability with legal counsel, assign control owners, collect actual evidence, assess risk candidates, approve tailored policies and track closure. Management receives its decision brief and the relevant owners receive the action and evidence registers. Use the JSON project to revisit the assessment without re-entering details.
+The recommended process is to validate the organisation scope, confirm national applicability with legal counsel, assign control owners, collect actual evidence, assess risk candidates, approve tailored policies and track closure. Management receives its decision brief and the relevant owners receive the action and evidence registers. The six-sheet Excel workbook tracks evidence, actions and candidate risks; its indicators are a snapshot, not a live calculation. The Word drafts and full archive reduce manual copying. Use the JSON project to revisit the assessment without re-entering details.
 
 ## 6. Future vision
 Expand independent legal validation, national rules, sector overlays, languages, evidence integrations and document formats. Preserve offline, dependency-light operation. Voluntary read-only connectors must have explicit authorization and transparent data provenance. The project's success is measured by reduced repetitive workload and improved quality of decision records, not by claiming an automatic certificate.
 
 ## 7. Governance of the project
-Contributors should cite current primary sources, distinguish law from guidance, write test fixtures and request independent review. Security changes should be risk-reviewed. Do not publish company assessment files. The independent security and legal review gate remains open for v0.2.0.
+Contributors should cite current primary sources, distinguish law from guidance, write test fixtures and request independent review. Security changes should be risk-reviewed. Do not publish company assessment files. The independent security and legal review gate remains open for v0.3.0.

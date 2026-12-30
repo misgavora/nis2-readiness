@@ -5,7 +5,7 @@ The CSV exports a row for each activated practical control with ID, layer, legal
 | Area | EU basis | Finland private-sector cross-reference |
 | --- | --- | --- |
 | Management | Art. 20 | §10 |
-| Risk and security policy | Art. 21(1), 21(2)(a) | §§7–9, §9(2) points 1, 2, 5 |
+| Risk and security policy | Art. 21(1), 21(2)(a) | §§7–8, §9(2) points 1, 2, 5 |
 | Incident handling | Art. 21(2)(b) | §9(2) point 9 |
 | Continuity and crisis | Art. 21(2)(c) | §9(2) points 10, 12 |
 | Supplier security | Art. 21(2)(d), 21(3) | §9(2) point 4 |

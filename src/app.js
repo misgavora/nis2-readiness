@@ -1,6 +1,8 @@
 import {COUNTRIES, ACTIVITIES, DOMAINS, STATUSES, SOURCES} from "./catalog.js";
-import {initialProfile, scope, assess, applicableControls, reportData, importData, actionsCsv, evidenceCsv, obligations, mappingCsv} from "./engine.js";
-import {documentationPack,policyPack,riskRegisterCsv,managementBrief} from "./documents.js";
+import {initialProfile, scope, assess, applicableControls, reportData, importData, actionsCsv, evidenceCsv, obligations, mappingCsv, regulatoryReviewCsv, WORKSTREAMS} from "./engine.js";
+import {documentationPack,policyPack,riskRegisterCsv,managementBrief,individualPolicies} from "./documents.js";
+import {assessmentDocx,documentationDocx,policySuiteDocx,managementDocx,policyDocx,assessmentXlsx,completeDocumentationZip,individualPoliciesZip,DOCX_MIME,XLSX_MIME} from "./office.js";
+const legalText=s=>String(s).replace(/§§\s*/g,"Sections ").replace(/§\s*/g,"Section ");
 const $=id=>document.getElementById(id);
 const el=(tag,attrs={},...children)=>{
  const x=document.createElement(tag);
@@ -59,7 +61,7 @@ function countryPanel(s){
   para(n.law,"country-law"),para("Authority: "+n.authority,"help"),
   n.candidates.length?para("Possible sector supervisors: "+n.candidates.join("; ")+". Confirm the correct authority.","help"):null,
   para("Research snapshot: "+n.reviewed+(n.effective?" · Selected law effective: "+n.effective:"")+" · Independent national legal review pending.","help"),
-  list(n.notes),el("div",{class:"sources"},n.sources.map(src=>el("a",{href:src.url,target:"_blank",rel:"noopener noreferrer"},src.title))));
+  list(n.notes.map(legalText)),el("div",{class:"sources"},n.sources.map(src=>el("a",{href:src.url,target:"_blank",rel:"noopener noreferrer"},src.title))));
 }
 function updateCountry(){const host=$("country-preview");if(host)host.replaceChildren(countryPanel(scope(profile)));}
 function renderProfile(){
@@ -146,7 +148,7 @@ function renderControls(){
    const note=el("textarea",{id:q.id+"-note",rows:2,maxlength:2000,placeholder:"e.g. policy reference, owner, gap",oninput:e=>{
     answers[q.id]={status:answers[q.id]?.status||"unknown",note:e.target.value};
    }});note.value=a.note;
-   details.append(el("div",{class:"control"},el("div",{},el("span",{class:"controlid"},q.id+" · "+q.ref),para(q.question,"question"),q.nationalRef&&q.layer!=="national"?para("National cross-reference: "+q.nationalRef,"help"):null,para("Suggested evidence: "+q.evidence,"evidence")),
+   details.append(el("div",{class:"control"},el("div",{},el("span",{class:"controlid"},q.id+" · "+legalText(q.ref)),para(q.question,"question"),q.nationalRef&&q.layer!=="national"?para("National cross-reference: "+legalText(q.nationalRef),"help"):null,para("Suggested evidence: "+q.evidence,"evidence")),
    el("div",{class:"field"},el("label",{for:q.id+"-status"},"Current state"),status,el("label",{for:q.id+"-note",class:"note-label"},"Evidence reference / note (optional)"),note)));
   }
   refresh(d.id);root.append(details);
@@ -166,10 +168,24 @@ function renderResults(){
  const root=$("results"), a=assess(profile,answers), s=a.scope,m=a.metrics;
  root.replaceChildren(...heading("Your NIS2 assessment", (profile.name.trim()||"Unnamed organisation")+" · "+(COUNTRIES[profile.country]||"Country not selected")+" · EU + national review"));
  root.append(el("p",{class:"print-only"},"Generated "+new Date().toLocaleDateString()+" · Ruleset "+a.ruleset));
+ const choice=el("select",{id:"word-policy-choice","aria-label":"Choose individual policy"},individualPolicies(a).map((item,i)=>el("option",{value:i},item.title)));
+ const safeExport=(name,make,type)=>{try{download(name,make(),type);toast("Export created locally. Keep it in a secure location.");}catch(error){toast("Could not create export. Try saving the assessment JSON first.");}};
+ const officeBox=panel("Download documentation and registers",
+  para("Editable Word and Excel files generated locally. The complete ZIP also contains individual policies and an importable assessment JSON. Exports may contain sensitive details; store securely.","help"),
+  el("div",{class:"toolbar"},btn("Download complete package (ZIP)",()=>safeExport("nis2-documentation-package.zip",()=>completeDocumentationZip(a,answers),"application/zip"),"primary"),
+  btn("Assessment report (Word)",()=>safeExport("nis2-assessment-report.docx",()=>assessmentDocx(a),DOCX_MIME)),
+  btn("Assessment workbook (Excel)",()=>safeExport("nis2-assessment-workbook.xlsx",()=>assessmentXlsx(a),XLSX_MIME)),
+  btn("Working documentation (Word)",()=>safeExport("nis2-draft-documentation.docx",()=>documentationDocx(a),DOCX_MIME)),
+  btn("Policy suite (Word)",()=>safeExport("nis2-policy-suite.docx",()=>policySuiteDocx(a),DOCX_MIME)),
+  btn("Management brief (Word)",()=>safeExport("nis2-management-brief.docx",()=>managementDocx(a),DOCX_MIME))),
+  el("div",{class:"policy-download"},el("div",{class:"field"},el("label",{for:"word-policy-choice"},"Individual policy"),choice),btn("Download selected policy",()=>{const i=Number(choice.value);try{const item=policyDocx(a,i);download(item.name,item.data,DOCX_MIME);toast("Policy draft exported.");}catch{toast("Could not create the policy draft.");}}),btn("All individual policies (ZIP)",()=>safeExport("nis2-individual-policies.zip",()=>individualPoliciesZip(a),"application/zip"))));
+ officeBox.classList.add("no-print");
+ root.append(officeBox);
  root.append(el("div",{class:"toolbar no-print"},
   btn("Print / save PDF",()=>window.print(),"primary"),
   btn("Export actions CSV",()=>download("nis2-action-plan.csv",actionsCsv(a),"text/csv;charset=utf-8")),
   btn("Export evidence CSV",()=>download("nis2-evidence-checklist.csv",evidenceCsv(a),"text/csv;charset=utf-8")),
+  btn("Export regulatory review",()=>download("nis2-regulatory-review.csv",regulatoryReviewCsv(a),"text/csv;charset=utf-8")),
   btn("Export regulatory crosswalk",()=>download("nis2-regulatory-crosswalk.csv",mappingCsv(a),"text/csv;charset=utf-8")),
   btn("Download draft documentation",()=>download("nis2-draft-documentation.md",documentationPack(a),"text/markdown;charset=utf-8")),
   btn("Download policy suite",()=>download("nis2-policy-suite.md",policyPack(a),"text/markdown;charset=utf-8")),
@@ -184,28 +200,32 @@ function renderResults(){
  root.append(el("div",{class:"metrics"},
   metric("Core readiness",a.layers.find(l=>l.id==="baseline").readiness+"%","34 baseline controls · self-reported"),
   metric("Assessment coverage",m.coverage+"%",m.answered+" of "+m.total+" controls assessed"),
-  metric("Open actions",a.actions.length,a.actions.filter(r=>r.priority==="P1").length+" suggested urgent gaps")
+  metric("Open actions",a.actions.length,a.actions.filter(r=>r.priority==="P1").length+" identified urgent gaps; "+(m.unknown+m.na)+" unanswered / unresolved N/A")
  ));
  root.append(el("div",{class:"warning"},"Not a compliance percentage or legal determination. Unknown and unvalidated not-applicable answers score zero; evidence references are self-reported and not verified. "+(s.outcome!=="likely"?"Controls may be used voluntarily while applicability is unresolved.":"Confirm applicable national rules.")));
  root.append(countryPanel(s));
+ root.append(panel("Open action breakdown",reportTable(["Workstream","Open items"],a.workstreams.map(w=>[w.label,w.count]))));
  root.append(panel("Assessment layers",para("Separate indicators prevent a country-review or implementing-regulation answer from being confused with core readiness.","help"),reportTable(["Layer","Assessed","Readiness (not compliance)"],a.layers.map(l=>[({baseline:"EU core",detailed:"EU detailed",national:"National review","domain-registration":"Domain registration",implementing:"2024/2690 topic review"})[l.id],l.answered+"/"+l.total,l.readiness+"%"]))));
- root.append(panel("Readiness by requirement",...a.domains.map(d=>el("div",{class:"heat"},el("div",{class:"heat-label"},d.title,el("div",{class:"help"},d.ref+" · "+d.assessed+"/"+d.total+" assessed")),el("progress",{value:d.score,max:100,"aria-label":d.title+" readiness"}),el("b",{},d.score+"%")))));
+ root.append(panel("Readiness by requirement",...a.domains.map(d=>el("div",{class:"heat"},el("div",{class:"heat-label"},d.title,el("div",{class:"help"},legalText(d.ref)+" · "+d.assessed+"/"+d.total+" assessed")),el("progress",{value:d.score,max:100,"aria-label":d.title+" readiness"}),el("b",{},d.score+"%")))));
  root.append(panel("Verify before relying on scope",list(s.reviews),el("p",{class:"help"},el("a",{href:SOURCES.national.url,target:"_blank",rel:"noopener noreferrer"},"Official European Commission national implementation information"))));
  root.append(panel("Key obligations to validate",list(obligations(s))));
+ const legalRows=a.actions.filter(r=>r.workstream==="regulatory"), otherRows=a.actions.filter(r=>r.workstream!=="regulatory");
+ root.append(panel("Regulatory obligations — validate promptly",para("Confirm the competent authority, applicable requirements and statutory deadlines. Do not wait for the ordinary remediation schedule.","help"),
+ legalRows.length?reportTable(["Control / reference","Status","Required validation","Suggested owner","Evidence"],legalRows.map(r=>[r.id+" · "+legalText(r.ref),STATUSES[r.status],r.action,r.owner,r.evidence])):para("No open regulatory checks in the supplied answers. Independently validate.")));
  const actionPanel=el("section",{class:"panel action-panel"},
   el("h2",{},"Prioritised remediation plan"),
   para("Illustrative targets from the assessment date, not legal deadlines. Review real risk, resources and statutory requirements with accountable owners.","help"),
-  a.actions.length?reportTable(["Priority / target","Control & gap","Recommended action","Suggested owner","Evidence required"],a.actions.map(r=>[
+  otherRows.length?reportTable(["Priority / target","Control & gap","Workstream","Recommended action","Suggested owner","Evidence required"],otherRows.map(r=>[
    el("div",{},el("span",{class:"priority "+r.priority},r.priority),el("div",{class:"help"},r.deadline)),
-   el("div",{},el("strong",{},r.id+" · "+r.ref),STATUSES[r.status]),
-   r.action,r.owner,r.evidence
+   el("div",{},el("strong",{},r.id+" · "+legalText(r.ref)),STATUSES[r.status]),
+   WORKSTREAMS[r.workstream],r.action,r.owner,r.evidence
   ])):para("No unresolved items under these self-reported answers. Independently validate the implementation and evidence.")
  );
  root.append(actionPanel);
  root.append(el("section",{class:"panel action-panel"},el("h2",{},"Evidence checklist"),
   para(m.evidenceReferences+" of "+m.total+" controls have an implemented claim with a reference. References are not independent assurance.","help"),
   reportTable(["Control / reference","Current state","Expected evidence","Reference / notes"],a.rows.map(r=>[
-   el("div",{},el("strong",{},r.id),r.ref),STATUSES[r.status],r.evidence,r.note||"Not provided"
+   el("div",{},el("strong",{},r.id),legalText(r.ref)),STATUSES[r.status],r.evidence,r.note||"Not provided"
   ]))));
  root.append(panel("Legal sources & limitations",
   para("Ruleset "+a.ruleset+". EU screening with source-linked national review and conditional topic mapping. No national legal conclusion or exhaustive clause-by-clause assurance; verify current laws, sector provisions and evidence.","help"),

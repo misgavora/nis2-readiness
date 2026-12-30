@@ -1,5 +1,5 @@
 import {COUNTRIES,STATUSES,RULESET} from "./catalog.js";
-import {csv,obligations,starterPack} from "./engine.js";
+import {csv,obligations,starterPack,WORKSTREAMS} from "./engine.js";
 // User values are plain content, not executable markup or document directives.
 const plain=(v,fallback)=>typeof v==="string"&&v.trim()?v.trim().replace(/[\r\n\t]/g," ").replace(/[<>&\[\]#*_`|\\]/g," ").slice(0,600):fallback;
 const org=a=>plain(a.profile.name,"[legal entity name]");
@@ -27,14 +27,51 @@ export function policyPack(a){
   const rows=related(a,domains), gaps=rows.filter(r=>r.priority!=="None");
   lines.push("## "+(i+1)+". "+name,"","Purpose and scope: protect the relevant services and supporting systems within the approved entity scope.","","Policy requirements:",...requirements.map(r=>"- "+r),"","Exceptions: obtain documented risk approval, compensating safeguards, expiry and review.","","Evidence to retain:",...new Set(rows.filter(r=>r.layer==="baseline").map(r=>"- "+r.evidence)),"","Mapped controls: "+rows.map(r=>r.id+" ("+r.ref+")").join("; "), "","Open validation/actions ("+gaps.length+"): ",...gaps.map(r=>"- "+r.id+" — "+STATUSES[r.status]+": "+r.action+" Suggested owner: "+r.owner+"."),"","Policy owner: [assign] | Approval: [management] | Review cadence: [set]","");
  }
- lines.push("## Local-law validation","",...(a.scope.national?[a.scope.national.law,...a.scope.national.notes.map(n=>"- "+n),...a.scope.national.sources.map(s=>"- "+s.title+": "+s.url)]:["[Select and verify Member State]"]),"","## Incident and legal obligations to validate","",...obligations(a.scope).map(x=>"- "+x));
+ lines.push("## Local-law validation","",...(a.scope.national?[a.scope.national.law,...a.scope.national.notes.map(n=>"- "+n),...a.scope.national.sources.map(s=>"- "+s.title+": "+s.url)]:["[Select and verify Member State]"]),"","National and regulatory review controls (confirm scope and applicable legal deadlines):",...a.rows.filter(r=>r.regulatory).map(r=>"- "+r.id+" ("+r.ref+"): "+STATUSES[r.status]+". "+r.action+" Evidence: "+r.evidence+". Suggested owner: "+r.owner+"."),"","## Incident and legal obligations to validate","",...obligations(a.scope).map(x=>"- "+x));
  return lines.join("\n");
 }
-export function riskRegisterCsv(a){
- return csv([["Candidate ID","Control","Trigger / status","Candidate scenario to assess (not established fact)","Service / asset (complete)","Likelihood (assess)","Impact (assess)","Residual risk (assess)","Proposed treatment","Proposed owner","Target (not legal deadline)","Acceptance / approval","Validation status"],...a.actions.map((r,i)=>["CAND-"+String(i+1).padStart(3,"0"),r.id,STATUSES[r.status],"Potential exposure if required measure is absent or ineffective: "+r.question,plain(a.profile.serviceContext,"[identify]"),"[assess]","[assess]","[assess]",r.action,r.owner,r.deadline,"[pending]","Candidate — validate"])]);
+const riskScenarios={
+ gov:"Unclear governance or inadequate oversight could delay risk decisions and corrective action.",
+ risk:"Unrecognised service dependencies or threats could lead to unmanaged operational or information-security exposure.",
+ inc:"Delayed incident detection, escalation or containment could increase disruption and harm.",
+ bc:"A disruption could exceed recovery objectives or result in unrecoverable information if resilience measures are ineffective.",
+ supply:"A supplier security failure or service outage could disrupt dependent operations or expose information.",
+ tech:"An insecure change, vulnerable component or configuration weakness could permit compromise or service disruption.",
+ assure:"Ineffective controls may remain undetected and material weaknesses may persist.",
+ train:"Personnel may fail to recognise or respond to security threats, increasing the chance of error or compromise.",
+ crypto:"Inadequate cryptographic protection or key lifecycle management could expose or compromise protected information.",
+ access:"Inappropriate access, untracked assets or physical compromise could cause unauthorised changes, disclosure or disruption.",
+ comm:"Weak authentication or compromised communications could enable account misuse or loss of trusted communications."
+};
+export function riskRegisterTable(a){
+ const candidates=a.actions.filter(r=>["implementation","validation"].includes(r.workstream));
+ return [["Candidate ID","Control","Trigger / status","Candidate scenario to assess (not established fact)","Control question to validate","Service / asset (complete)","Existing safeguards (confirm)","Likelihood (assess)","Impact (assess)","Residual risk (assess)","Proposed treatment","Proposed owner","Target (not legal deadline)","Acceptance / approval","Validation status"],...candidates.map(r=>["CAND-"+r.id,r.id,STATUSES[r.status],riskScenarios[r.baseDomain||r.domain]||"An ineffective security measure could expose a relevant service; validate the specific threat and impact.",r.question,plain(a.profile.serviceContext,"[identify]"),"[confirm]","[assess]","[assess]","[assess]",r.action,r.owner,r.deadline,"[pending]","Candidate — validate"])];
 }
+export function riskRegisterCsv(a){return csv(riskRegisterTable(a));}
 export function managementBrief(a){
- return [...header(a,"Management decision and compliance roadmap"),"## Decision required","", "EU screening: "+a.scope.label,"National legal conclusion: pending independent review.", "Scope basis: "+a.scope.reasons.join(" "), "", "## Self-reported progress","",...a.layers.map(l=>"- "+l.id+": "+l.answered+"/"+l.total+" assessed; "+l.readiness+"% readiness indicator (not compliance)."),"", "Open actions: "+a.actions.length+"; P1 suggested actions: "+a.actions.filter(r=>r.priority==="P1").length,"","## Priorities for review","", ...a.actions.slice(0,15).map(r=>"- "+r.id+" | "+r.priority+" | "+r.action+" | proposed owner: "+r.owner),"","## Management decisions to record","","- Validate national applicability and competent authority [owner / date].","- Approve actual risk criteria, service scope, policy owners and funding [decision].","- Approve treatment plan after risk evaluation; do not equate suggested action priority with measured risk.","- Schedule management training, independent review and incident exercises [dates].","","## Sign-off","", "Accountable management body: [name / decision / date]","Compliance/legal review: [name / decision / date]","Security programme owner: [name / decision / date]"].join("\n");
+ const legal=a.actions.filter(r=>r.workstream==="regulatory");
+ const gaps=a.actions.filter(r=>r.workstream==="implementation");
+ return [...header(a,"Management decision and compliance roadmap"),
+ "## Decision required","", "EU screening: "+a.scope.label,"National legal conclusion: pending independent review.",
+ "Competent authority candidates: "+(a.scope.national?.candidates.length?a.scope.national.candidates.join("; "):a.scope.national?.authority||"[confirm]")+" [confirm]",
+ "Scope basis: "+a.scope.reasons.join(" "), "", "## Self-reported progress","",
+ ...a.layers.map(l=>"- "+l.id+": "+l.answered+"/"+l.total+" assessed; "+l.readiness+"% readiness indicator (not compliance)."),
+ "", "Open actions: "+a.actions.length+"; P1 suggested actions: "+a.actions.filter(r=>r.priority==="P1").length+". Urgency of unanswered controls remains unknown.",
+ ...a.workstreams.map(w=>"- "+w.label+": "+w.count),"",
+ "## Regulatory review — establish applicable deadlines promptly","",
+ ...(legal.length?legal.map(r=>"- "+r.id+" ("+r.ref+") | "+r.action+" | proposed owner: "+r.owner+" | statutory trigger and deadline: [confirm]"):["No open regulatory checks under the supplied answers. Independently validate applicability and supporting evidence."]),
+ "", "## Implementation gaps for review","",
+ ...(gaps.length?gaps.slice(0,15).map(r=>"- "+r.id+" | "+r.priority+" | "+r.action+" | proposed owner: "+r.owner):["No implementation gaps identified from assessed responses; unassessed controls are not evidence of readiness."]),
+ "", "## Management decisions to record","","- Validate national applicability and competent authority [owner / date].","- Approve actual risk criteria, service scope, policy owners and funding [decision].","- Approve treatment plan after risk evaluation; do not equate suggested action priority with measured risk.","- Schedule management training, independent review and incident exercises [dates].","","## Sign-off","", "Accountable management body: [name / decision / date]","Compliance/legal review: [name / decision / date]","Security programme owner: "+role(a)+" [decision / date]"].join("\n");
+}
+export function individualPolicies(a){
+ const text=policyPack(a), sections=text.split(/\n(?=## \d+\. )/);
+ return policies.map(([name],i)=>{
+  const current=sections[i+1]||"";
+  const body=current.split("\n## Local-law validation")[0].replace(/^## \d+\. [^\n]+\n/,"");
+  const fileName="policy-"+String(i+1).padStart(2,"0")+"-"+name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-$/,"")+".docx";
+  return {title:name,fileName,markdown:[...header(a,name),body,"","## Local legal review","","Verify applicable national law and regulatory obligations using the separate regulatory review register before approval. This individual draft is part of the Misgavora cybersecurity policy suite."].join("\n")};
+ });
 }
 export function documentationPack(a){
  return [starterPack(a),policyPack(a),managementBrief(a)].join("\n\n---\n\n");

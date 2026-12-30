@@ -7,7 +7,11 @@
 - Automated policy suite, management brief, regulatory crosswalk and candidate risks.
 - Expanded decision-matrix and input/output security tests.
 
-## v0.3 — independently reviewed regulatory content
+## v0.3.0 — editable documentation exports
+- Native Word reports and draft policies, six-sheet Excel workbook, complete ZIP and individual policy exports.
+- Retain offline-first operation and explicit draft and assessment-snapshot labels.
+
+## Next — independently reviewed regulatory content
 - Recruit Member State legal reviewers; record review scope, date, legal version and sign-off.
 - Complete national-level applicability logic beyond EU screening, with national exceptions and sector-specific classification rules.
 - Detailed implementing regulation subparagraph and significance thresholds; controlled national translations.
@@ -17,7 +21,7 @@
 ## v0.4 — evidence and operational workflows
 - Rights-compliant NIST CSF 2.0 and ISO cross-reference metadata (no reproduction of proprietary control text).
 - Authorised read-only connectors with least privilege, explicit consent and human-reviewed evidence; keep offline mode.
-- Editable policy approvals, action tracking, evidence validation and structured DOCX/PDF export.
+- Policy approval workflows, in-app action tracking, evidence validation and improved PDF reporting.
 - Accessibility, localisation, improved print experience and independent penetration testing.
 
 ## v1.0 — production readiness
