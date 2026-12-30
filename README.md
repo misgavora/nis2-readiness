@@ -1,4 +1,10 @@
 # Misgavora NIS2 Readiness
+## Try the application
+
+###  [Launch Misgavora NIS2 Readiness](https://misgavora.github.io/nis2-readiness/)
+
+Free to use directly in your browser.
+No installation, account, subscription or API key required.
 
 ![Misgavora project monogram](assets/misgavora-mark.png)
 
