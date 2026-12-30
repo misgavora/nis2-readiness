@@ -13,7 +13,7 @@
 Free to use directly in your browser.
 No installation, account, subscription or API key required.
 
-![Misgavora NIS2 Readiness](assets/nis2-readiness-banner.png)
+![Misgavora NIS2 Readiness](assets/NIS2%20Readiness%20Cybersecurity%20Shield.png)
 
 **Free, open-source NIS2 assessment and documentation for European organisations.**
 
