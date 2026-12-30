@@ -70,10 +70,10 @@ Requires Python 3 or another static server. Node.js 20+ is required only for tes
 # After publishing the repository, use its actual clone URL:
 git clone https://github.com/misgavora/nis2-readiness.git
 cd nis2-readiness
-python3 -m http.server 8080 --bind 127.0.0.1
+python3 -m http.server 8085 --bind 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8080**. If you downloaded a release ZIP, extract it and run the server from its `nis2-readiness` directory. Do not open the HTML using file://, because browser module restrictions may prevent loading.
+Open **http://127.0.0.1:8085**. If you downloaded a release ZIP, extract it and run the server from its `nis2-readiness` directory. Do not open the HTML using file://, because browser module restrictions may prevent loading.
 
 ### Test the project
 
